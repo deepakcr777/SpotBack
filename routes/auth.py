@@ -41,15 +41,35 @@ def register():
 @limiter.limit("10/minute", methods=["POST"])
 def login():
     if request.method == "POST":
-        u = User.query.filter_by(email=request.form.get("email", "").strip().lower()).first()
-        if u and u.check_password(request.form.get("password", "")):
-            if u.status != "active":
-                flash("This account is suspended.", "error"); return render_template("login.html"), 403
-            login_user(u, remember=bool(request.form.get("remember")))
-            return redirect(safe_next(request.args.get("next")))
-        flash("Invalid email or password.", "error")
-        return render_template("login.html"), 401
-    return render_template("login.html")
+        email = request.form.get("email", "").strip().lower()
+        password = request.form.get("password", "")
+        errors = {}
+
+        # Server-side validation is authoritative; browser validation is only a convenience.
+        if not email:
+            errors["email"] = "Please enter your email address."
+        elif len(email) > 254 or not EMAIL.fullmatch(email):
+            errors["email"] = "Please enter a valid email address."
+
+        if not password:
+            errors["password"] = "Please enter your password."
+
+        if errors:
+            return render_template("login.html", errors=errors, email=email), 400
+
+        u = User.query.filter_by(email=email).first()
+        if not u or not u.check_password(password):
+            errors["general"] = "Invalid email or password."
+            return render_template("login.html", errors=errors, email=email), 401
+
+        if u.status != "active":
+            errors["general"] = "This account is suspended. Please contact SpotBack support."
+            return render_template("login.html", errors=errors, email=email), 403
+
+        login_user(u, remember=bool(request.form.get("remember")))
+        return redirect(safe_next(request.args.get("next")))
+
+    return render_template("login.html", errors={}, email="")
 
 @bp.route("/logout", methods=["POST"])
 @login_required
