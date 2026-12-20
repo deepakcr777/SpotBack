@@ -1,8 +1,113 @@
-{% extends "base.html" %}{% block content %}
-<form class="card form" method="post"><h2>Welcome back</h2>
-<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-<label>Email<input name="email" type="email" required></label>
-<label>Password<input name="password" type="password" required data-toggle autocomplete="current-password"></label>
-<label class="row"><input type="checkbox" name="remember"> Remember me</label>
-<button class="btn">Login</button><a href="{{ url_for('auth.forgot_password') }}">Forgot password?</a></form>{% endblock %}
-{% block scripts %}<script src="{{ url_for('static', filename='js/auth.js') }}" defer></script>{% endblock %}
+{% extends "base.html" %}
+{% block content %}
+<style>
+  .sb-login-field { display: block; margin-bottom: 1rem; }
+  .sb-login-field input { width: 100%; box-sizing: border-box; }
+  .sb-field-error { display: block; min-height: 1.15em; margin-top: .35rem; color: #f87171; font-size: .875rem; }
+  .sb-field-error:empty { display: none; }
+  .sb-login-input[aria-invalid="true"] { border-color: #f87171 !important; outline-color: #f87171; }
+  .sb-login-alert { margin: 0 0 1rem; padding: .8rem 1rem; border: 1px solid rgba(248,113,113,.45); border-radius: .75rem; background: rgba(127,29,29,.18); color: #fecaca; }
+</style>
+
+<form id="spotback-login-form" class="card form" method="post" novalidate>
+  <h2>Welcome back</h2>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+  {% if errors and errors.get('general') %}
+    <div class="sb-login-alert" role="alert">{{ errors.get('general') }}</div>
+  {% endif %}
+
+  <label class="sb-login-field" for="login-email">
+    Email
+    <input
+      class="sb-login-input"
+      id="login-email"
+      name="email"
+      type="email"
+      value="{{ email|default('', true) }}"
+      placeholder="you@example.com"
+      maxlength="254"
+      autocomplete="username"
+      autocapitalize="none"
+      spellcheck="false"
+      inputmode="email"
+      required
+      aria-describedby="login-email-error"
+      {% if errors and errors.get('email') %}aria-invalid="true"{% endif %}
+    >
+    <span class="sb-field-error" id="login-email-error" aria-live="polite">{{ errors.get('email', '') if errors else '' }}</span>
+  </label>
+
+  <label class="sb-login-field" for="login-password">
+    Password
+    <input
+      class="sb-login-input"
+      id="login-password"
+      name="password"
+      type="password"
+      placeholder="Enter your password"
+      autocomplete="current-password"
+      required
+      data-toggle
+      aria-describedby="login-password-error"
+      {% if errors and errors.get('password') %}aria-invalid="true"{% endif %}
+    >
+    <span class="sb-field-error" id="login-password-error" aria-live="polite">{{ errors.get('password', '') if errors else '' }}</span>
+  </label>
+
+  <label class="row"><input type="checkbox" name="remember"> Remember me</label>
+  <button class="btn" type="submit">Login</button>
+  <a href="{{ url_for('auth.forgot_password') }}">Forgot password?</a>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/auth.js') }}" defer></script>
+<script>
+  document.addEventListener('DOMContentLoaded', function () {
+    const form = document.getElementById('spotback-login-form');
+    if (!form) return;
+
+    const email = document.getElementById('login-email');
+    const password = document.getElementById('login-password');
+    const emailError = document.getElementById('login-email-error');
+    const passwordError = document.getElementById('login-password-error');
+    const emailPattern = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+
+    function showError(input, output, message) {
+      output.textContent = message;
+      if (message) input.setAttribute('aria-invalid', 'true');
+      else input.removeAttribute('aria-invalid');
+    }
+
+    function validateEmail() {
+      const value = email.value.trim();
+      let message = '';
+      if (!value) message = 'Please enter your email address.';
+      else if (value.length > 254 || !emailPattern.test(value)) message = 'Please enter a valid email address.';
+      showError(email, emailError, message);
+      return !message;
+    }
+
+    function validatePassword() {
+      const message = password.value ? '' : 'Please enter your password.';
+      showError(password, passwordError, message);
+      return !message;
+    }
+
+    email.addEventListener('input', validateEmail);
+    email.addEventListener('blur', validateEmail);
+    password.addEventListener('input', validatePassword);
+    password.addEventListener('blur', validatePassword);
+
+    form.addEventListener('submit', function (event) {
+      const emailOk = validateEmail();
+      const passwordOk = validatePassword();
+      if (!emailOk || !passwordOk) {
+        event.preventDefault();
+        (emailOk ? password : email).focus();
+      }
+    });
+  });
+</script>
+{% endblock %}
