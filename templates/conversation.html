@@ -1,0 +1,18 @@
+{% extends "dash_base.html" %}
+{% block dash %}
+<div class="row between"><h2>{{ other_name }} <span class="muted" style="font-size:1rem">· {{ conv.subject }}</span></h2>
+<div class="row">{% if me.blocked %}<form method="post" action="{{ url_for('messaging.unblock', cid=conv.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn ghost">Unblock</button></form>
+{% elif not blocked %}<form method="post" action="{{ url_for('messaging.block', cid=conv.id) }}" onsubmit="return confirm('Block this conversation?')"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn ghost">Block</button></form>{% endif %}</div></div>
+<p class="muted">Keep conversations on SpotBack. Never share financial details, and meet in public places.</p>
+<div class="card chat">{% for m in msgs %}<div class="bubble {{ 'me' if m.sender_id == current_user.id }}">{{ m.body }}
+{% if m.attachment_key %}<br><a href="{{ url_for('messaging.attachment', cid=conv.id, mid=m.id) }}" target="_blank" rel="noopener">📎 Attachment</a>{% endif %}
+<small>{{ m.created_at.strftime('%d %b %H:%M') }}{% if m.sender_id == current_user.id %} · {{ 'Read' if m.read_at else 'Sent' }}{% endif %}</small></div>
+{% else %}<p class="muted">No messages yet. Say hello.</p>{% endfor %}</div>
+{% if blocked %}<p class="card muted">This conversation is blocked.</p>{% else %}
+<form class="card form wide" method="post" action="{{ url_for('messaging.send', cid=conv.id) }}" enctype="multipart/form-data"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<label>Message<textarea name="body" rows="3" maxlength="2000"></textarea></label>
+<label>Attachment (JPEG, PNG, WEBP or PDF)<input type="file" name="attachment" accept="image/jpeg,image/png,image/webp,application/pdf"></label><button class="btn">Send</button></form>{% endif %}
+<details class="card"><summary>Report this conversation</summary><form class="form wide" method="post" action="{{ url_for('messaging.report', cid=conv.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<label>What's wrong?<textarea name="reason" rows="2" required></textarea></label><button class="btn ghost">Send report</button></form></details>
+{% endblock %}
+{% block dscripts %}<script src="{{ url_for('static', filename='js/messaging.js') }}" defer></script>{% endblock %}

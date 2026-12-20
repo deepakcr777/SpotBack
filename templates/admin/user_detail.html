@@ -1,0 +1,8 @@
+{% extends "admin/base.html" %}{% block admin %}<h2>{{ u.full_name }} <span class="badge">{{ u.status }}</span></h2>
+<div class="card"><p>{{ u.email }}{% if u.phone %} · {{ u.phone }}{% endif %} · joined {{ u.created_at.strftime('%d %b %Y') }}</p>
+<div class="cols">{% for k, v in stats.items() %}<div class="card"><span class="muted">{{ k }}</span><div class="big">{{ v }}</div></div>{% endfor %}</div></div>
+{% if u.status != 'deleted' %}<div class="card stacked"><h3>Account actions</h3>
+<form class="row" method="post" action="{{ url_for('admin.user_status', uid=u.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="action" value="{{ 'reactivate' if u.status=='suspended' else 'suspend' }}">
+<input name="reason" placeholder="Reason{{ '' if u.status=='suspended' else ' (required)' }}"><button class="btn">{{ 'Reactivate' if u.status=='suspended' else 'Suspend' }}</button></form>
+<form class="row" method="post" action="{{ url_for('admin.user_delete', uid=u.id) }}" onsubmit="return confirm('Anonymise and close this account?')"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input name="reason" placeholder="Reason (required)" required><button class="btn ghost">Delete (anonymise)</button></form></div>{% endif %}
+<div class="card"><h3>Moderation history</h3>{% for l in logs %}<p>{{ l.created_at.strftime('%d %b %Y %H:%M') }} · {{ l.action }} · <span class="muted">{{ l.reason or '' }}</span></p>{% else %}<p class="muted">None.</p>{% endfor %}</div>{% endblock %}

@@ -1,0 +1,6 @@
+{% extends "admin/base.html" %}{% block admin %}<h2>Send notifications</h2>
+<form class="card form wide" method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<label>Audience<select name="audience"><option value="all">All active users</option><option value="has_missing">Users with missing reports</option><option value="has_found">Users with found reports</option><option value="user">One user (email below)</option></select></label>
+<label>User email (only for "One user")<input name="email" type="email"></label><label>Message (max 300)<textarea name="text" rows="3" maxlength="300" required></textarea></label>
+<label>Optional in-site link (starts with /)<input name="link" placeholder="/search"></label><button class="btn">Send</button></form>
+<div class="card"><h3>Recent sends</h3>{% for l in recent %}<p>{{ l.created_at.strftime('%d %b %H:%M') }} · {{ l.target }} · <span class="muted">{{ l.reason }}</span></p>{% else %}<p class="muted">None yet.</p>{% endfor %}</div>{% endblock %}

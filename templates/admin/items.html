@@ -1,0 +1,9 @@
+{% extends "admin/base.html" %}{% block admin %}<h2>Items</h2>
+<form class="row filters" method="get"><input name="q" placeholder="Title" value="{{ a.get('q','') }}"><select name="kind"><option value="">Missing + found</option><option value="missing" {{ 'selected' if a.get('kind')=='missing' }}>Missing</option><option value="found" {{ 'selected' if a.get('kind')=='found' }}>Found</option></select>
+<select name="status"><option value="">Any status</option>{% for s in ['pending_review','published','under_investigation','recovered','returned','closed','rejected'] %}<option {{ 'selected' if a.get('status')==s }}>{{ s }}</option>{% endfor %}</select><button class="btn">Filter</button></form>
+<div class="card table-wrap"><table><tr><th>Type</th><th>Title</th><th>Status</th><th>Moderate</th></tr>
+{% for kind, i in rows %}<tr><td>{{ kind }}</td><td><a href="{{ url_for('items.detail', kind=kind, public_id=i.public_id) }}">{{ i.title }}</a></td><td><span class="badge">{{ i.status }}</span></td><td>
+<form method="post" action="{{ url_for('admin.item_status', kind=kind, pid=i.public_id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><select name="status">{% for s in ['published','rejected','under_investigation','closed','resolved'] %}<option>{{ s }}</option>{% endfor %}</select><input name="reason" placeholder="Reason"><button class="btn sm">Apply</button></form>
+<a href="{{ url_for('admin.item_edit', kind=kind, pid=i.public_id) }}">Edit</a>
+<form method="post" action="{{ url_for('admin.item_delete', kind=kind, pid=i.public_id) }}" onsubmit="return confirm('Delete permanently?')"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input name="reason" placeholder="Reason" required><button class="btn ghost sm">Delete</button></form></td></tr>
+{% else %}<tr><td colspan="4" class="muted">No reports.</td></tr>{% endfor %}</table></div>{% endblock %}

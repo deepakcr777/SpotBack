@@ -1,0 +1,3 @@
+{% extends "dash_base.html" %}{% block dash %}<h2>Saved Items</h2>
+<div class="cols">{% for kind, i in rows %}<article class="card"><span class="badge">{{ kind }}</span><h3><a href="{{ url_for('items.detail', kind=kind, public_id=i.public_id) }}">{{ i.title }}</a></h3><p class="muted">{{ i.location_text or 'Area withheld' }}</p></article>
+{% else %}<p class="muted">Nothing saved yet. Use "Save / unsave" on any published item.</p>{% endfor %}</div>{% endblock %}

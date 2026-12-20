@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Admin · {{ site.site_title }}{% endblock %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}"><link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">{% endblock %}
+{% block content %}
+<div class="dash admin" id="dash"><aside class="side" id="side"><button class="side-toggle" id="side-toggle" aria-label="Toggle sidebar">☰</button>
+{% for ep, icon, label in [('admin_auth.dashboard','📊','Dashboard'),('admin.users','👥','Users'),('admin.items','📦','Items'),('admin.sightings','👁️','Sightings'),('admin.claims','✅','Claims'),('admin.messages','💬','Messages'),('admin.categories','🏷️','Categories'),('admin.reports','🚩','Reports'),('admin.notifications','📣','Notifications'),('admin.analytics','📈','Analytics'),('admin.settings','⚙️','Settings'),('admin.logs','🧾','Activity Logs')] %}
+<a href="{{ url_for(ep) }}" class="{{ 'on' if request.endpoint == ep }}"><i>{{ icon }}</i><span>{{ label }}</span></a>{% endfor %}</aside>
+<section class="dash-main">{% block admin %}{% endblock %}</section></div>{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/dashboard.js') }}" defer></script>{% block ascripts %}{% endblock %}{% endblock %}

@@ -1,0 +1,5 @@
+{% extends "admin/base.html" %}{% block admin %}<h2>Ownership claims</h2>
+<form class="row filters" method="get"><select name="status"><option value="">Any status</option>{% for k, l in labels.items() %}<option value="{{ k }}" {{ 'selected' if a.get('status')==k }}>{{ l }}</option>{% endfor %}</select><button class="btn">Filter</button></form>
+<div class="card table-wrap"><table><tr><th>Item</th><th>Claimant</th><th>Status</th><th></th></tr>
+{% for c in rows %}<tr><td>{{ item_of(c)[1].title }}</td><td>{{ c.claimant.full_name }}</td><td><span class="badge">{{ labels[c.status] }}</span></td><td><a href="{{ url_for('admin.claim_detail', cid=c.id) }}">Review</a></td></tr>
+{% else %}<tr><td colspan="4" class="muted">None.</td></tr>{% endfor %}</table></div>{% endblock %}

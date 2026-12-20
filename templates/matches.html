@@ -1,0 +1,7 @@
+{% extends "dash_base.html" %}
+{% block dash %}<h2>Possible matches for “{{ item.title }}”</h2>
+<div class="card"><p class="muted">These are <b>possible</b> matches suggested from public details only. SpotBack never confirms two items are the same. Review each one, then message the poster or start a claim.</p></div>
+{% for r in results %}<article class="card"><div class="row between"><h3><a href="{{ url_for('items.detail', kind=other, public_id=r.item.public_id) }}">{{ r.item.title }}</a></h3>
+<span class="badge">{{ r.level }} confidence · {{ r.score }}/100</span></div>
+<ul>{% for w in r.reasons %}<li class="{{ 'muted' if w.startswith('Note') }}">{{ w }}</li>{% endfor %}</ul></article>
+{% else %}<p class="muted">No possible matches yet. We'll notify you when a stronger one appears.</p>{% endfor %}{% endblock %}

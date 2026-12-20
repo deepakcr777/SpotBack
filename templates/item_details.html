@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">{% endblock %}
+{% block content %}
+<section class="section"><div class="card">
+<span class="badge">{{ item.status.replace('_',' ').title() }}</span> <span class="badge">{{ item.category.name if item.category else 'Item' }}</span>
+<h2>{{ item.title }}</h2><p class="muted">Report ID {{ item.public_id }}</p>
+<div class="thumbs">{% for i in images %}<img class="cover" src="{{ url_for('items.media', img_id=i.id) }}" alt="">{% endfor %}</div>
+<p>{{ item.description }}</p>
+<p class="muted">{% if item.brand %}Brand: {{ item.brand }} · {% endif %}{% if item.color %}Color: {{ item.color }} · {% endif %}{{ s.date_label }}: {{ item.event_at.strftime('%d %b %Y') if item.event_at else 'unknown' }}</p>
+<p>📍 {{ item.location_text or 'Area withheld' }}</p>
+{% if lat is not none %}<div id="map" data-lat="{{ lat }}" data-lng="{{ lng }}"></div><p class="muted">Approximate area shown for privacy.</p>{% endif %}
+{% if kind == 'found' and item.storage_info %}<p>Stored: {{ item.storage_info }}</p>{% endif %}
+{% if kind == 'missing' and item.status == 'published' and not owner %}<p class="muted">Seen this item with someone? Report it privately. Never confront anyone.</p><a class="btn" href="{{ url_for('sightings.report', public_id=item.public_id) }}">Report a Sighting</a>{% endif %}
+{% if is_user and not owner and item.status == 'published' %}<form method="post" action="{{ url_for('items.toggle_save', kind=kind, public_id=item.public_id) }}" style="display:inline"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn ghost">Save / unsave</button></form>{% endif %}
+{% if item.status == 'published' and not owner %}<a class="btn ghost" href="{{ url_for('claims.create', kind=kind, public_id=item.public_id) }}">Claim This Item</a>{% endif %}
+{% if is_user and not owner and item.status == 'published' %}<form method="post" action="{{ url_for('messaging.start') }}" style="display:inline"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="kind" value="{{ kind }}"><input type="hidden" name="ref" value="{{ item.public_id }}"><button class="btn ghost">{{ 'Message the owner' if kind == 'missing' else 'Message the finder' }}</button></form>{% endif %}
+{% if owner and item.status == 'published' %}<p><a class="btn ghost" href="{{ url_for('search.matches', kind=kind, public_id=item.public_id) }}">View possible matches</a></p>{% endif %}
+{% if owner %}<h3>Private details (only you can see this)</h3><p>{{ item.private_details or 'None saved.' }}</p>
+<div class="row"><a class="btn ghost" href="{{ url_for('items.edit', kind=kind, public_id=item.public_id) }}">Edit</a>
+{% if item.status in ('published','under_investigation') %}<form method="post" action="{{ url_for('items.resolve', kind=kind, public_id=item.public_id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn ghost">Mark {{ s.done }}</button></form>{% endif %}
+<form method="post" action="{{ url_for('items.delete', kind=kind, public_id=item.public_id) }}" onsubmit="return confirm('Delete this report?')"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn ghost">Delete</button></form></div>{% endif %}
+</div></section>
+{% endblock %}
+{% block scripts %}<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" defer></script><script src="{{ url_for('static', filename='js/maps.js') }}" defer></script>{% endblock %}

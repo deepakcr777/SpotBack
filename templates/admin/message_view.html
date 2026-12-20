@@ -1,0 +1,4 @@
+{% extends "admin/base.html" %}{% block admin %}<h2>Conversation #{{ conv.id }} <span class="muted" style="font-size:1rem">{{ conv.subject }}</span></h2>
+<div class="card"><b>Reports:</b>{% for r in reports %}<p class="muted">{{ r.reason }}</p>{% endfor %}</div>
+<div class="card chat">{% for m in msgs %}<div class="bubble">{{ m.body }}<small>{{ m.sender.full_name }} · {{ m.created_at.strftime('%d %b %H:%M') }}</small></div>{% endfor %}</div>
+<a class="btn ghost" href="{{ url_for('admin.reports') }}">Back to reports</a>{% endblock %}

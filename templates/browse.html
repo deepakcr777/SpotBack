@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">{% endblock %}
+{% block content %}
+<section class="section"><h2>{{ s.label }} Items</h2>
+<form class="row filters" method="get">
+ <input name="q" placeholder="Search title, brand, color, area…" value="{{ args.get('q','') }}">
+ <select name="category"><option value="">All categories</option>{% for c in categories %}<option value="{{ c.id }}" {{ 'selected' if args.get('category')==c.id|string }}>{{ c.name }}</option>{% endfor %}</select>
+ <input type="date" name="from" value="{{ args.get('from','') }}"><input type="date" name="to" value="{{ args.get('to','') }}">
+ <button class="btn">Search</button></form>
+<div class="cols">{% for i in items %}<article class="card tilt">
+ {% if thumbs[i.id] %}<img class="cover" src="{{ url_for('items.media', img_id=thumbs[i.id].id) }}" alt="">{% endif %}
+ <span class="badge">{{ i.category.name if i.category else 'Item' }}</span>
+ <h3><a href="{{ url_for('items.detail', kind=kind, public_id=i.public_id) }}">{{ i.title }}</a></h3>
+ <p class="muted">{{ i.location_text or 'Area withheld' }}{% if i.event_at %} · {{ i.event_at.strftime('%d %b %Y') }}{% endif %}</p></article>
+{% else %}<p class="muted">No matching published {{ kind }} items.</p>{% endfor %}</div></section>
+{% endblock %}

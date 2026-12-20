@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% macro cards(items, empty, kind) %}
+  {% for i in items %}<article class="card tilt"><span class="badge">{{ i.category.name if i.category else 'Item' }}</span>
+    <h3><a href="{{ url_for('items.detail', kind=kind, public_id=i.public_id) }}">{{ i.title }}</a></h3><p class="muted">{{ i.location_text or 'Area withheld' }}</p></article>
+  {% else %}<p class="muted">{{ empty }}</p>{% endfor %}
+{% endmacro %}
+{% block content %}
+<section class="hero">
+  <div class="hero-text reveal">
+    {% set hp = site.hero_headline.split('? ', 1) %}<h1>{% if hp|length > 1 %}{{ hp[0] }}? <span class="grad">{{ hp[1] }}</span>{% else %}<span class="grad">{{ site.hero_headline }}</span>{% endif %}</h1>
+    <p>{{ site.hero_subtitle }}</p>
+    <a class="btn" href="{{ url_for('auth.register') }}">Report Missing Item</a>
+    <a class="btn ghost" href="#found">Explore Found Items</a>
+  </div>
+  <div class="hero-art" aria-hidden="true"><div class="ring r1"></div><div class="ring r2"></div><div class="big-pin">📍</div>
+    <div class="float-card f1">🔑 Keys</div><div class="float-card f2">💻 Laptop</div><div class="float-card f3">👜 Bag</div></div>
+</section>
+
+<section class="stats">
+  {% for label, key in [('Missing reports','missing'),('Found reports','found'),('Sightings','sightings'),('Returned','returned')] %}
+  <div class="card"><div class="big" data-count="{{ stats[key] }}">0</div><span class="muted">{{ label }}</span></div>{% endfor %}
+</section>
+
+<section id="how" class="section reveal"><h2>How SpotBack Works</h2><div class="cols">
+  <div class="card"><h3>1 · Report</h3><p class="muted">Post a missing or found item with photos and an approximate area.</p></div>
+  <div class="card"><h3>2 · Match &amp; Sightings</h3><p class="muted">Possible matches and sighting leads reach the owner. Leads are unverified.</p></div>
+  <div class="card"><h3>3 · Verify &amp; Return</h3><p class="muted">Ownership is proven privately, then handover is confirmed.</p></div></div></section>
+
+<section id="missing" class="section reveal"><h2>Recently Missing Items</h2><div class="cols">{{ cards(missing, 'No published missing items yet.', 'missing') }}</div></section>
+<section id="found" class="section reveal"><h2>Recently Found Items</h2><div class="cols">{{ cards(found, 'No published found items yet.', 'found') }}</div></section>
+
+<section id="sightings" class="section reveal"><h2>Latest Item Sightings</h2><div class="cols">
+  {% for s in sightings %}<article class="card"><span class="badge">Unverified lead</span><h3>{{ s.item.title }}</h3>
+    <p class="muted">{{ s.category.replace('_',' ').title() }} · reported {{ s.created_at.strftime('%d %b') }}</p></article>
+  {% else %}<p class="muted">No sightings reported yet.</p>{% endfor %}</div></section>
+
+<section class="section reveal"><h2>How Ownership Verification Works</h2><div class="cols">
+  <div class="card"><h3>Private proof</h3><p class="muted">Receipts, serial numbers and unique marks stay hidden from the public.</p></div>
+  <div class="card"><h3>Human review</h3><p class="muted">Claims are never auto-approved by uploads or keyword matches.</p></div>
+  <div class="card"><h3>Admin escalation</h3><p class="muted">Disputes can be reviewed by administrators with a full audit trail.</p></div></div></section>
+
+<section class="section reveal"><h2>Why SpotBack</h2><div class="cols">
+  <div class="card">🔍 Smart, explained matching</div><div class="card">🔒 Private messaging</div><div class="card">🗺️ Approximate map locations</div></div></section>
+
+<section class="section reveal"><h2>Safety &amp; Privacy</h2>
+  <div class="card"><p class="muted">Never confront anyone. Sightings are leads, not accusations. Phone numbers and emails are never shown publicly, and evidence is access-controlled.</p></div></section>
+
+<section id="about" class="section reveal"><h2>About &amp; FAQ</h2><p class="muted">{{ site.about_text }}</p>
+{% for q, ans in site.faq_items %}<details class="card"><summary>{{ q }}</summary><p class="muted">{{ ans }}</p></details>{% endfor %}</section>
+
+<footer class="footer"><b>{{ site.logo_text }} {{ site.site_title }}</b> · {{ site.footer_text }} · <a href="mailto:{{ site.contact_email }}">Contact</a> · <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a></footer>
+{% endblock %}

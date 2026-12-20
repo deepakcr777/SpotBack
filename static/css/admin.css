@@ -1,0 +1,5 @@
+.dash.admin .side a.on{background:#F59E0B33}.dash.admin .side{border-color:#F59E0B44}
+.dash.admin .badge{background:#F59E0B33;color:#FCD34D}
+td form{display:inline-flex;gap:.3rem;flex-wrap:wrap;align-items:center}td input,td select{padding:.3rem .5rem;font-size:.85rem}.btn.sm{padding:.3rem .7rem;font-size:.85rem}
+.flag{color:#F43F5E}.stacked{display:grid;gap:.5rem}
+.admin-login{border-color:#F59E0B66}.admin-login .btn{background:linear-gradient(135deg,#F59E0B,#F43F5E)}

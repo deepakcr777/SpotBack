@@ -1,0 +1,6 @@
+{% extends "admin/base.html" %}{% block admin %}<h2>Content reports</h2>
+<form class="row filters" method="get"><select name="status"><option value="">Any</option>{% for s in ['open','resolved','dismissed'] %}<option {{ 'selected' if a.get('status')==s }}>{{ s }}</option>{% endfor %}</select><button class="btn">Filter</button></form>
+<div class="card table-wrap"><table><tr><th>Target</th><th>Reason</th><th>Status</th><th>Action</th></tr>
+{% for r in rows %}<tr><td>{% if r.target_type == 'conversation' %}<a href="{{ url_for('admin.message_view', cid=r.target_id) }}">conversation #{{ r.target_id }}</a>{% else %}{{ r.target_type }} #{{ r.target_id }}{% endif %}</td><td>{{ r.reason }}</td><td><span class="badge">{{ r.status }}</span></td>
+<td>{% if r.status == 'open' %}<form method="post" action="{{ url_for('admin.report_resolve', rid=r.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><select name="status"><option>resolved</option><option>dismissed</option></select><input name="note" placeholder="Resolution note" required><button class="btn sm">Save</button></form>{% else %}<span class="muted">{{ r.resolution }}</span>{% endif %}</td></tr>
+{% else %}<tr><td colspan="4" class="muted">None.</td></tr>{% endfor %}</table></div>{% endblock %}

@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">{% endblock %}
+{% block content %}
+<section class="section"><h2>Item Map</h2><p class="muted">Locations are approximate (about 1 km) to protect privacy.</p>
+<form class="row filters" id="map-filters">
+<label class="row"><input type="checkbox" name="kind" value="missing" checked> Missing</label>
+<label class="row"><input type="checkbox" name="kind" value="found" checked> Found</label>
+{% if user %}<label class="row"><input type="checkbox" name="kind" value="sightings" checked> My sightings</label>{% endif %}
+<select name="category"><option value="">All categories</option>{% for c in categories %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}</select>
+<input name="q" placeholder="Search…"><input name="area" placeholder="City or area"></form>
+<div id="bigmap" class="bigmap"></div><p class="muted" id="map-count"></p>
+<noscript><p>Map needs JavaScript. <a href="{{ url_for('search.search') }}">Use search instead</a>.</p></noscript></section>{% endblock %}
+{% block scripts %}<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" defer></script><script src="{{ url_for('static', filename='js/map_view.js') }}" defer></script>{% endblock %}

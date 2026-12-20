@@ -1,0 +1,5 @@
+{% extends "admin/base.html" %}{% block admin %}<h2>Activity logs</h2><p class="muted">Append-only audit trail. There is no way to edit or delete entries from the application.</p>
+<form class="row filters" method="get"><input name="action" placeholder="Filter by action" value="{{ a.get('action','') }}"><button class="btn">Filter</button></form>
+<div class="card table-wrap"><table><tr><th>When</th><th>Admin</th><th>Action</th><th>Target</th><th>Reason</th></tr>
+{% for l, adm in rows %}<tr><td>{{ l.created_at.strftime('%d %b %Y %H:%M') }}</td><td>{{ adm.email if adm else '?' }}</td><td>{{ l.action }}</td><td>{{ l.target or '' }}</td><td>{{ l.reason or '' }}</td></tr>
+{% else %}<tr><td colspan="5" class="muted">No activity yet.</td></tr>{% endfor %}</table></div>{% endblock %}

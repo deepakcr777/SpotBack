@@ -1,0 +1,5 @@
+{% extends "admin/base.html" %}{% block admin %}<h2>Users</h2>
+<form class="row filters" method="get"><input name="q" placeholder="Name or email" value="{{ a.get('q','') }}"><select name="status"><option value="">Any status</option>{% for s in ['active','suspended','deleted'] %}<option {{ 'selected' if a.get('status')==s }}>{{ s }}</option>{% endfor %}</select><button class="btn">Filter</button></form>
+<div class="card table-wrap"><table><tr><th>Name</th><th>Email</th><th>Status</th><th>Joined</th><th></th></tr>
+{% for u in rows %}<tr><td>{{ u.full_name }}</td><td>{{ u.email }}</td><td><span class="badge">{{ u.status }}</span></td><td>{{ u.created_at.strftime('%d %b %Y') }}</td><td><a href="{{ url_for('admin.user_detail', uid=u.id) }}">Open</a></td></tr>
+{% else %}<tr><td colspan="5" class="muted">No users found.</td></tr>{% endfor %}</table></div>{% endblock %}

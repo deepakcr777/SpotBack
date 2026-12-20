@@ -1,0 +1,15 @@
+{% extends "dash_base.html" %}
+{% block dash %}
+<h2>Claim This Item</h2>
+<div class="card"><b>{{ item.title }}</b> <span class="muted">· ID {{ item.public_id }}</span>
+<p class="muted">Prove the item is yours. Your evidence stays private and is reviewed by a person, never approved automatically. Don't share it anywhere else.</p></div>
+<form class="card form wide" method="post" enctype="multipart/form-data"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<label>Why is this yours?<textarea name="explanation" rows="4" required>{{ v.get('explanation','') }}</textarea></label>
+<label>Serial number or identifying code (if any)<input name="serial_number" value="{{ v.get('serial_number','') }}"></label>
+<label>Unique marks, scratches, accessories<textarea name="identifying_marks" rows="3">{{ v.get('identifying_marks','') }}</textarea></label>
+<label>Purchase receipt (JPEG, PNG, WEBP or PDF)<input type="file" name="receipt" accept="image/jpeg,image/png,image/webp,application/pdf"></label>
+<label>Original photos of the item<input type="file" name="photos" accept="image/jpeg,image/png,image/webp" multiple></label>
+<label>Other supporting evidence<input type="file" name="other" accept="image/jpeg,image/png,image/webp,application/pdf"></label>
+<p class="muted">Provide at least one proof. Up to 6 files, 5 MB each.</p>
+<button class="btn">Submit claim</button></form>
+{% endblock %}

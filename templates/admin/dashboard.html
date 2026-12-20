@@ -1,0 +1,2 @@
+{% extends "admin/base.html" %}{% block admin %}<h2>Admin Dashboard</h2>
+<div class="cols">{% for k, v in stats.items() %}<div class="card tilt"><span class="muted">{{ k }}</span><div class="big">{{ v }}</div></div>{% endfor %}</div>{% endblock %}

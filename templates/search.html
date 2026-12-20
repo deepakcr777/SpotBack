@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">{% endblock %}
+{% macro grid(items, kind) %}<div class="cols">{% for i in items %}<article class="card tilt"><span class="badge">{{ i.category.name if i.category else 'Item' }}</span>
+<h3><a href="{{ url_for('items.detail', kind=kind, public_id=i.public_id) }}">{{ i.title }}</a></h3>
+<p class="muted">{{ i.location_text or 'Area withheld' }}{% if i.event_at %} · {{ i.event_at.strftime('%d %b %Y') }}{% endif %}</p></article>
+{% else %}<p class="muted">No matching published {{ kind }} items.</p>{% endfor %}</div>{% endmacro %}
+{% block content %}
+<section class="section"><h2>Search SpotBack</h2>
+<form class="row filters" method="get">
+<select name="type">{% for v, l in [('all','Everything'),('missing','Missing items'),('found','Found items'),('sightings','My sightings')] %}<option value="{{ v }}" {{ 'selected' if a.get('type','all')==v }}>{{ l }}</option>{% endfor %}</select>
+<input name="q" placeholder="Name, brand, color, description…" value="{{ a.get('q','') }}">
+<select name="category"><option value="">All categories</option>{% for c in categories %}<option value="{{ c.id }}" {{ 'selected' if a.get('category')==c.id|string }}>{{ c.name }}</option>{% endfor %}</select>
+<input name="area" placeholder="City or area" value="{{ a.get('area','') }}">
+<input type="date" name="from" value="{{ a.get('from','') }}"><input type="date" name="to" value="{{ a.get('to','') }}">
+{% if user %}<select name="status"><option value="">Any sighting status</option>{% for k, l in s_statuses.items() %}<option value="{{ k }}" {{ 'selected' if a.get('status')==k }}>{{ l }}</option>{% endfor %}</select>{% endif %}
+<button class="btn">Search</button> <a class="btn ghost" href="{{ url_for('search.map_page') }}">Map view</a></form>
+{% if a.get('type','all') in ('all','missing') %}<h3>Missing items</h3>{{ grid(missing, 'missing') }}{% endif %}
+{% if a.get('type','all') in ('all','found') %}<h3>Found items</h3>{{ grid(found, 'found') }}{% endif %}
+{% if a.get('type','all') in ('all','sightings') %}<h3>Sightings</h3>
+{% if not user %}<p class="muted">Sightings are private. <a href="{{ url_for('auth.login') }}">Log in</a> to search yours.</p>
+{% else %}<div class="table-wrap"><table><tr><th>Item</th><th>Where</th><th>When</th><th>Type</th><th>Status</th><th></th></tr>
+{% for s in sightings %}<tr><td>{{ s.item.title }}</td><td>{{ s.location_text or '' }}</td><td>{{ s.seen_at.strftime('%d %b %Y') if s.seen_at else '' }}</td><td>{{ s_cats[s.category] }}</td>
+<td><span class="badge">{{ s_statuses[s.status] }}</span></td><td><a href="{{ url_for('sightings.detail', sid=s.id) }}">Open</a></td></tr>
+{% else %}<tr><td colspan="6" class="muted">No matching sightings.</td></tr>{% endfor %}</table></div>{% endif %}{% endif %}
+</section>{% endblock %}

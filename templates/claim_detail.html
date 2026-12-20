@@ -1,0 +1,31 @@
+{% extends "dash_base.html" %}
+{% block dash %}
+<h2>Claim on “{{ item.title }}”</h2>
+<div class="card"><span class="badge">{{ labels[c.status] }}</span>
+<p><b>Claimant:</b> {{ c.claimant.full_name }}</p>
+<p style="white-space:pre-wrap">{{ c.explanation }}</p>
+{% if c.serial_number %}<p><b>Serial / code:</b> {{ c.serial_number }}</p>{% endif %}
+{% if c.identifying_marks %}<p><b>Identifying marks:</b> {{ c.identifying_marks }}</p>{% endif %}
+{% if evs %}<p><b>Evidence (private):</b></p><ul>{% for e in evs %}<li><a href="{{ url_for('claims.evidence', cid=c.id, eid=e.id) }}" target="_blank" rel="noopener">{{ e.label|title }} #{{ loop.index }}</a></li>{% endfor %}</ul>{% endif %}
+{% if c.decision_note %}<p class="muted">Reviewer note: {{ c.decision_note }}</p>{% endif %}</div>
+
+<div class="card"><form method="post" action="{{ url_for('messaging.start') }}" style="display:inline"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="kind" value="claim"><input type="hidden" name="ref" value="{{ c.id }}"><button class="btn ghost">{{ 'Message claimant' if role == 'reviewer' else 'Message finder/owner' }}</button></form></div>
+{% if role == 'reviewer' %}
+<div class="card"><h3>Your private details (compare against the claim)</h3><p>{{ item.private_details or 'You saved no private details.' }}</p>
+<p class="muted">Matching text is not proof by itself. Ask for more information if unsure.</p>
+{% if c.status in ('pending','under_review','more_info_required') %}
+<form class="form wide" method="post" action="{{ url_for('claims.decide', cid=c.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<label>Decision<select name="status">{% for k, l in targets %}<option value="{{ k }}">{{ l }}</option>{% endfor %}</select></label>
+<label>Note (required to reject or ask for more information)<textarea name="note" rows="2"></textarea></label><button class="btn">Record decision</button></form>{% endif %}</div>
+{% else %}
+{% if c.status == 'more_info_required' %}<form class="card form wide" method="post" action="{{ url_for('claims.respond', cid=c.id) }}" enctype="multipart/form-data"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<h3>More information requested</h3><label>Your response<textarea name="text" rows="3"></textarea></label><label>Extra files<input type="file" name="files" multiple accept="image/jpeg,image/png,image/webp,application/pdf"></label><button class="btn">Send</button></form>{% endif %}
+{% if c.status == 'rejected' %}<form class="card form wide" method="post" action="{{ url_for('claims.dispute', cid=c.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<h3>Disagree with this decision?</h3><label>Why?<textarea name="reason" rows="3" required></textarea></label><button class="btn ghost">Dispute and escalate to an administrator</button></form>{% endif %}
+{% endif %}
+
+{% if c.status == 'approved' %}<div class="card"><h3>Handover</h3><p class="muted">Meet somewhere public and safe. Each side confirms once the item has changed hands.</p>
+<p>Owner/finder confirmed: {{ '✅' if c.owner_confirmed else '⏳' }} · Claimant confirmed: {{ '✅' if c.claimant_confirmed else '⏳' }}</p>
+{% if not (c.owner_confirmed if role=='reviewer' else c.claimant_confirmed) %}<form method="post" action="{{ url_for('claims.handover', cid=c.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn">Confirm handover</button></form>{% endif %}</div>{% endif %}
+{% if c.status == 'disputed' %}<div class="card"><p>This claim is disputed and awaiting administrator review.</p></div>{% endif %}
+{% endblock %}

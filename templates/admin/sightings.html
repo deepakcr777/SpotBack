@@ -1,0 +1,5 @@
+{% extends "admin/base.html" %}{% block admin %}<h2>Sighting reports</h2>
+<form class="row filters" method="get"><select name="status"><option value="">Any status</option>{% for k, l in statuses.items() %}<option value="{{ k }}" {{ 'selected' if a.get('status')==k }}>{{ l }}</option>{% endfor %}</select><label class="row"><input type="checkbox" name="flagged" value="1" {{ 'checked' if a.get('flagged') }}> Flagged only</label><button class="btn">Filter</button></form>
+<div class="card table-wrap"><table><tr><th>Item</th><th>Type</th><th>Reporter</th><th>Status</th><th></th></tr>
+{% for s in rows %}<tr><td>{{ s.item.title }}</td><td>{{ cats[s.category] }}</td><td><a href="{{ url_for('admin.user_detail', uid=s.reporter_id) }}">{{ s.reporter.full_name }}</a></td><td><span class="badge">{{ statuses[s.status] }}</span>{% if s.flagged %} <span class="flag">⚑</span>{% endif %}</td><td><a href="{{ url_for('admin.sighting_detail', sid=s.id) }}">Review</a></td></tr>
+{% else %}<tr><td colspan="5" class="muted">None.</td></tr>{% endfor %}</table></div>{% endblock %}

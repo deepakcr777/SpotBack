@@ -1,0 +1,18 @@
+{% extends "dash_base.html" %}
+{% block dash %}
+<h2>Hello, {{ current_user.full_name }}</h2>
+<div class="cols">{% for label, n in cards %}<div class="card tilt"><span class="muted">{{ label }}</span><div class="big" data-count="{{ n }}">0</div></div>{% endfor %}</div>
+<div class="cols two">
+  <div class="card"><h3>Reports by status</h3>{% if chart.status %}<canvas id="c-status"></canvas>{% else %}<p class="muted">No reports yet.</p>{% endif %}</div>
+  <div class="card"><h3>Reports per month</h3>{% if chart.monthly %}<canvas id="c-month"></canvas>{% else %}<p class="muted">No reports yet.</p>{% endif %}</div>
+</div>
+<div class="cols two">
+  <div class="card"><h3>Recent activity</h3>
+    {% for kind, i in recent %}<p>{{ kind }} · {{ i.title }} <span class="badge">{{ i.status.replace('_',' ').title() }}</span></p>
+    {% else %}<p class="muted">Nothing yet. Your reports will appear here.</p>{% endfor %}</div>
+  <div class="card"><h3>Recent notifications</h3>
+    {% for n in notes %}<p class="{{ '' if n.read else 'unread' }}">{{ n.text }}</p>{% else %}<p class="muted">You're all caught up.</p>{% endfor %}</div>
+</div>
+<script type="application/json" id="chart-data">{{ chart|tojson }}</script>
+{% endblock %}
+{% block dscripts %}<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js" defer></script>{% endblock %}

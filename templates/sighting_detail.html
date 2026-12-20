@@ -1,0 +1,16 @@
+{% extends "dash_base.html" %}
+{% block dash %}
+<h2>Sighting for “{{ s.item.title }}”</h2>
+<div class="card"><span class="badge">Unverified lead</span> <span class="badge">{{ statuses[s.status] }}</span>
+<p><b>{{ cats[s.category] }}</b></p><p>{{ s.description }}</p>{% if s.notes %}<p class="muted">Notes: {{ s.notes }}</p>{% endif %}
+<p>📍 {{ s.location_text or 'Location not given' }}{% if s.seen_at %} · {{ s.seen_at.strftime('%d %b %Y, %H:%M') }}{% endif %}</p>
+{% if s.lat is not none %}<div id="map" data-lat="{{ s.lat }}" data-lng="{{ s.lng }}"></div>{% endif %}
+{% if ev %}<p><a href="{{ url_for('sightings.evidence', sid=s.id) }}" target="_blank" rel="noopener">View private photo</a></p>{% endif %}
+{% if owner %}<p class="muted">Reporter: {{ reporter_name }}. This is an unverified lead. Please don't confront anyone; involve the police if you believe a crime occurred.</p>
+<form class="row" method="post" action="{{ url_for('sightings.set_status', sid=s.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<select name="status">{% for k, label in statuses.items() %}<option value="{{ k }}" {{ 'selected' if s.status==k }}>{{ label }}</option>{% endfor %}</select><button class="btn">Update status</button></form>
+{% else %}<p class="muted">Your report was sent privately to the owner. Current status: {{ statuses[s.status] }}.</p>{% endif %}
+<form method="post" action="{{ url_for('messaging.start') }}" style="display:inline"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="kind" value="sighting"><input type="hidden" name="ref" value="{{ s.id }}"><button class="btn ghost">{{ 'Message reporter' if owner else 'Message owner' }}</button></form>
+</div>{% endblock %}
+{% block head %}{{ super() }}<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">{% endblock %}
+{% block dscripts %}<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" defer></script><script src="{{ url_for('static', filename='js/maps.js') }}" defer></script>{% endblock %}

@@ -1,0 +1,10 @@
+{% extends "admin/base.html" %}{% block admin %}<h2>Claim on “{{ item.title }}”</h2>
+<div class="card"><span class="badge">{{ labels[c.status] }}</span><p><b>Claimant:</b> {{ c.claimant.full_name }}</p><p style="white-space:pre-wrap">{{ c.explanation }}</p>
+{% if c.serial_number %}<p><b>Serial:</b> {{ c.serial_number }}</p>{% endif %}{% if c.identifying_marks %}<p><b>Marks:</b> {{ c.identifying_marks }}</p>{% endif %}
+<p><b>Poster's private details:</b> {{ item.private_details or 'none saved' }}</p>
+{% for e in evs %}<p><a href="{{ url_for('admin.claim_evidence', cid=c.id, eid=e.id) }}" target="_blank" rel="noopener">{{ e.label|title }} #{{ loop.index }}</a></p>{% endfor %}
+{% if c.decision_note %}<p class="muted">{{ c.decision_note }}</p>{% endif %}</div>
+{% if c.status != 'returned' %}<form class="card form wide" method="post" action="{{ url_for('admin.claim_decide', cid=c.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><h3>Record decision</h3>
+<label>Decision<select name="status">{% for k in ['under_review','more_info_required','approved','rejected'] %}<option value="{{ k }}">{{ labels[k] }}</option>{% endfor %}</select></label>
+<label>Note (required)<textarea name="note" rows="2" required></textarea></label><button class="btn">Record</button></form>{% endif %}
+<div class="card"><h3>History</h3>{% for l in logs %}<p>{{ l.created_at.strftime('%d %b %H:%M') }} · {{ l.action }} · <span class="muted">{{ l.reason }}</span></p>{% else %}<p class="muted">None.</p>{% endfor %}</div>{% endblock %}

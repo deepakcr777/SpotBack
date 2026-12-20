@@ -1,0 +1,9 @@
+{% extends "admin/base.html" %}{% block admin %}<h2>Sighting for “{{ s.item.title }}”</h2>
+<div class="card"><span class="badge">Unverified lead</span> <span class="badge">{{ statuses[s.status] }}</span>{% if s.flagged %} <span class="flag">⚑ flagged</span>{% endif %}
+<p><b>{{ cats[s.category] }}</b></p><p>{{ s.description }}</p>{% if s.notes %}<p class="muted">{{ s.notes }}</p>{% endif %}<p>📍 {{ s.location_text or 'n/a' }}</p>
+<p>Reporter: <a href="{{ url_for('admin.user_detail', uid=s.reporter_id) }}">{{ s.reporter.full_name }}</a></p>
+{% if ev %}<p><a href="{{ url_for('admin.sighting_evidence', sid=s.id) }}" target="_blank" rel="noopener">View private evidence</a></p>{% endif %}</div>
+<div class="card stacked"><form class="row" method="post" action="{{ url_for('admin.sighting_status', sid=s.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><select name="status">{% for k, l in statuses.items() %}<option value="{{ k }}" {{ 'selected' if s.status==k }}>{{ l }}</option>{% endfor %}</select><button class="btn sm">Update status</button></form>
+<form class="row" method="post" action="{{ url_for('admin.sighting_flag', sid=s.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input name="reason" placeholder="Reason" required><button class="btn ghost sm">{{ 'Unflag' if s.flagged else 'Flag as suspicious' }}</button></form>
+<form class="row" method="post" action="{{ url_for('admin.sighting_delete', sid=s.id) }}" onsubmit="return confirm('Remove this sighting?')"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input name="reason" placeholder="Reason (abusive content)" required><button class="btn ghost sm">Remove</button></form></div>
+<div class="card"><h3>Moderation history</h3>{% for l in logs %}<p>{{ l.created_at.strftime('%d %b %H:%M') }} · {{ l.action }} · <span class="muted">{{ l.reason }}</span></p>{% else %}<p class="muted">None.</p>{% endfor %}</div>{% endblock %}

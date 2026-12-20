@@ -1,0 +1,5 @@
+{% extends "admin/base.html" %}{% block admin %}<h2>Website content</h2>
+<form class="card form wide" method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+{% for k in keys %}<label>{{ k.replace('_',' ').title() }}{% if k == 'faq' %} <small class="muted">(one per line: Question | Answer)</small>{% endif %}
+{% if k in ['about_text','faq','terms_text','privacy_text'] %}<textarea name="{{ k }}" rows="4">{{ s[k] }}</textarea>{% else %}<input name="{{ k }}" value="{{ s[k] }}">{% endif %}</label>{% endfor %}
+<button class="btn">Save content</button></form>{% endblock %}

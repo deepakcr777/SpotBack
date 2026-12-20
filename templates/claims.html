@@ -1,0 +1,8 @@
+{% extends "dash_base.html" %}
+{% macro table(rows, who) %}<div class="table-wrap"><table><tr><th>Item</th><th>{{ who }}</th><th>Status</th><th>Submitted</th><th></th></tr>
+{% for c in rows %}{% set it = item_of(c)[1] %}<tr><td>{{ it.title }}</td><td>{{ c.claimant.full_name if who=='Claimant' else 'You' }}</td>
+<td><span class="badge">{{ labels[c.status] }}</span></td><td>{{ c.created_at.strftime('%d %b %Y') }}</td><td><a href="{{ url_for('claims.detail', cid=c.id) }}">Open</a></td></tr>
+{% else %}<tr><td colspan="5" class="muted">Nothing here yet.</td></tr>{% endfor %}</table></div>{% endmacro %}
+{% block dash %}<h2>Ownership Claims</h2>
+<div class="card"><h3>Claims on my reports</h3>{{ table(on_mine, 'Claimant') }}</div>
+<div class="card"><h3>My claims</h3>{{ table(mine, 'You') }}</div>{% endblock %}

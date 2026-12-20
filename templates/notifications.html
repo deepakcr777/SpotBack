@@ -1,0 +1,9 @@
+{% extends "dash_base.html" %}
+{% block dash %}
+<div class="row between"><h2>Notifications</h2>
+<form method="post" action="{{ url_for('dashboard.mark_all_read') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn ghost">Mark all as read</button></form></div>
+{% for n in items %}<div class="card note {{ '' if n.read else 'unread' }}"><div><b>{{ n.kind.replace('_',' ').title() }}</b><p>{% if n.link %}<a href="{{ url_for('dashboard.open_note', nid=n.id) }}">{{ n.text }}</a>{% else %}{{ n.text }}{% endif %}</p>
+<span class="muted">{{ n.created_at.strftime('%d %b %Y, %H:%M') }}</span></div>
+{% if not n.read %}<form method="post" action="{{ url_for('dashboard.mark_read', nid=n.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn ghost">Mark read</button></form>{% endif %}</div>
+{% else %}<p class="muted">No notifications yet.</p>{% endfor %}
+{% endblock %}

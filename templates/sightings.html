@@ -1,0 +1,12 @@
+{% extends "dash_base.html" %}
+{% macro table(rows, cols_owner) %}
+<div class="table-wrap"><table><tr><th>Item</th><th>Where</th><th>When</th><th>Type</th><th>Status</th><th></th></tr>
+{% for s in rows %}<tr><td>{{ s.item.title }}</td><td>{{ s.location_text or 'Not given' }}</td>
+<td>{{ s.seen_at.strftime('%d %b %Y %H:%M') if s.seen_at else '' }}</td><td>{{ cats[s.category] }}</td>
+<td><span class="badge">{{ statuses[s.status] }}</span></td><td><a href="{{ url_for('sightings.detail', sid=s.id) }}">Open</a></td></tr>
+{% else %}<tr><td colspan="6" class="muted">{{ 'No sightings on your items yet.' if cols_owner else 'You haven\'t reported any sightings.' }}</td></tr>{% endfor %}</table></div>
+{% endmacro %}
+{% block dash %}<h2>Item Sightings</h2>
+<div class="card"><h3>Reported on my missing items</h3>{{ table(on_mine, true) }}</div>
+<div class="card"><h3>Sightings I reported</h3>{{ table(sent, false) }}</div>
+{% endblock %}

@@ -1,0 +1,8 @@
+{% extends "dash_base.html" %}
+{% block dash %}<h2>Messages</h2>
+<form class="row" method="get"><input name="q" placeholder="Search messages or people…" value="{{ q }}"><button class="btn ghost">Search</button></form>
+{% for r in rows %}<a class="card convrow {{ 'unread' if r.unread }}" href="{{ url_for('messaging.thread', cid=r.c.id) }}">
+<div><b>{{ r.other.full_name }}</b> <span class="muted">· {{ r.c.subject }}</span><p class="muted">{{ (r.last.body[:90] if r.last else 'No messages yet') }}</p></div>
+<div class="muted">{% if r.last %}{{ r.last.created_at.strftime('%d %b %H:%M') }}{% endif %}{% if r.unread %} <b class="dot">{{ r.unread }}</b>{% endif %}</div></a>
+{% else %}<p class="muted">{{ 'No conversations match your search.' if q else 'No conversations yet. Start one from an item, sighting or claim page.' }}</p>{% endfor %}
+{% endblock %}

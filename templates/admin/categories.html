@@ -1,0 +1,5 @@
+{% extends "admin/base.html" %}{% block admin %}<h2>Categories</h2>
+<form class="card row" method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input name="name" placeholder="New category" required><input name="icon" placeholder="Icon name (e.g. package)"><button class="btn">Add</button></form>
+<div class="card table-wrap"><table><tr><th>Name / icon / enabled</th><th>In use</th><th></th></tr>
+{% for c in cats %}<tr><td><form method="post" action="{{ url_for('admin.category_update', cid=c.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input name="name" value="{{ c.name }}"><input name="icon" value="{{ c.icon }}"><label class="row"><input type="checkbox" name="enabled" {{ 'checked' if c.enabled }}> on</label><button class="btn sm">Save</button></form></td><td>{{ use[c.id] }}</td>
+<td><form method="post" action="{{ url_for('admin.category_delete', cid=c.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn ghost sm" {{ 'disabled' if use[c.id] }}>Delete</button></form></td></tr>{% endfor %}</table></div>{% endblock %}

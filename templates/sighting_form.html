@@ -1,0 +1,21 @@
+{% extends "dash_base.html" %}
+{% block head %}{{ super() }}<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">{% endblock %}
+{% block dash %}
+<h2>Report a Sighting</h2>
+<div class="card"><b>{{ item.title }}</b> <span class="muted">· ID {{ item.public_id }}</span>
+<p class="muted">Your report goes privately to the owner and is an <b>unverified lead</b>, not an accusation. Please don't confront anyone, and don't photograph people. Photograph the item only.</p></div>
+<form class="card form wide" method="post" enctype="multipart/form-data"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<label>What did you see?<select name="category" required><option value="">Select…</option>
+ {% for k, label in cats.items() %}<option value="{{ k }}" {{ 'selected' if v.get('category')==k }}>{{ label }}</option>{% endfor %}</select></label>
+<label>Description of what you observed<textarea name="description" rows="4" required>{{ v.get('description','') }}</textarea></label>
+<label>Date seen<input type="date" name="date" required value="{{ v.get('date','') }}"></label>
+<label>Approximate time<input type="time" name="time" value="{{ v.get('time','') }}"></label>
+<label>Where? <small class="muted">(area or landmark)</small><input name="location_text" id="place-search" value="{{ v.get('location_text','') }}"></label>
+<div class="row"><button type="button" class="btn ghost" id="search-btn">Search on map</button><button type="button" class="btn ghost" id="locate-btn">Use my location</button></div>
+<div id="map" data-pick="1" data-lat="{{ v.get('lat','') }}" data-lng="{{ v.get('lng','') }}"></div>
+<input type="hidden" name="lat" id="lat" value="{{ v.get('lat','') }}"><input type="hidden" name="lng" id="lng" value="{{ v.get('lng','') }}">
+<label>Photo of the item (optional, kept private)<input type="file" name="photo" accept="image/jpeg,image/png,image/webp"></label>
+<label>Additional notes<textarea name="notes" rows="2">{{ v.get('notes','') }}</textarea></label>
+<button class="btn">Send sighting privately</button></form>
+{% endblock %}
+{% block dscripts %}<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" defer></script><script src="{{ url_for('static', filename='js/maps.js') }}" defer></script>{% endblock %}

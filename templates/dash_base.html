@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block head %}<link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">{% endblock %}
+{% block content %}
+<div class="dash" id="dash">
+  <aside class="side" id="side">
+    <button class="side-toggle" id="side-toggle" aria-label="Toggle sidebar">☰</button>
+    <a href="{{ url_for('dashboard.overview') }}" class="{{ 'on' if request.endpoint=='dashboard.overview' }}"><i>🏠</i><span>Overview</span></a>
+    <a href="{{ url_for('items.create', kind='missing') }}"><i>🔎</i><span>Report Missing</span></a>
+    <a href="{{ url_for('items.create', kind='found') }}"><i>📦</i><span>Report Found</span></a>
+    <a href="{{ url_for('items.browse', kind='missing') }}"><i>🗂️</i><span>Browse Missing</span></a>
+    <a href="{{ url_for('items.browse', kind='found') }}"><i>🧳</i><span>Browse Found</span></a>
+    <a href="{{ url_for('items.saved') }}" class="{{ 'on' if request.endpoint=='items.saved' }}"><i>⭐</i><span>Saved Items</span></a>
+    <a href="{{ url_for('items.my_reports') }}" class="{{ 'on' if request.endpoint=='items.my_reports' }}"><i>📋</i><span>My Reports</span></a>
+    <a href="{{ url_for('sightings.index') }}" class="{{ 'on' if request.endpoint and request.endpoint.startswith('sightings.') }}"><i>👁️</i><span>Item Sightings</span></a>
+    <a href="{{ url_for('claims.index') }}" class="{{ 'on' if request.endpoint and request.endpoint.startswith('claims.') }}"><i>✅</i><span>Ownership Claims</span></a>
+    <a href="{{ url_for('search.search') }}"><i>🔍</i><span>Search</span></a>
+    <a href="{{ url_for('search.map_page') }}"><i>🗺️</i><span>Map</span></a>
+    <a href="{{ url_for('messaging.index') }}" class="{{ 'on' if request.endpoint and request.endpoint.startswith('messaging.') }}"><i>💬</i><span>Messages{% if unread_messages %} <b class="dot">{{ unread_messages }}</b>{% endif %}</span></a>
+    <a href="{{ url_for('dashboard.notifications') }}" class="{{ 'on' if request.endpoint=='dashboard.notifications' }}"><i>🔔</i><span>Notifications{% if unread_count %} <b class="dot">{{ unread_count }}</b>{% endif %}</span></a>
+    <a href="{{ url_for('dashboard.profile') }}" class="{{ 'on' if request.endpoint=='dashboard.profile' }}"><i>👤</i><span>Profile</span></a>
+  </aside>
+  <section class="dash-main">{% block dash %}{% endblock %}</section>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/dashboard.js') }}" defer></script>{% block dscripts %}{% endblock %}{% endblock %}

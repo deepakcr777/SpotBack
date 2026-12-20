@@ -1,0 +1,15 @@
+{% extends "dash_base.html" %}
+{% block dash %}
+<h2>Profile &amp; Settings</h2>
+<form class="card form wide" method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<label>Full name<input name="full_name" value="{{ current_user.full_name }}" required></label>
+<label>Email (cannot be changed)<input value="{{ current_user.email }}" disabled></label>
+<label>Phone (never shown publicly)<input name="phone" value="{{ current_user.phone or '' }}"></label>
+<label>City / area<input name="city" value="{{ current_user.profile.city if current_user.profile and current_user.profile.city else '' }}"></label>
+<label>About<input name="bio" maxlength="500" value="{{ current_user.profile.bio if current_user.profile and current_user.profile.bio else '' }}"></label>
+<label class="row"><input type="checkbox" name="share_contact" {{ 'checked' if current_user.profile and current_user.profile.share_contact }}> Allow approved contacts to see my contact details</label>
+<h3>Change password</h3>
+<label>Current password<input name="current_password" type="password" autocomplete="current-password"></label>
+<label>New password<input name="new_password" type="password" minlength="8" autocomplete="new-password"></label>
+<button class="btn">Save changes</button></form>
+{% endblock %}
