@@ -1,4 +1,5 @@
 import re
+import unicodedata
 from flask import Blueprint, render_template, request, redirect, url_for, flash, current_app
 from flask_login import login_user, logout_user, login_required
 from sqlalchemy import func
@@ -10,6 +11,35 @@ from services.email_service import send_email
 bp = Blueprint("auth", __name__)
 EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
+
+def valid_full_name(value):
+    """Allow Unicode letters, combining marks and common name separators only."""
+    if not value or len(value) > 120:
+        return False
+    has_letter = False
+    allowed_separators = " .'-’"
+    for character in value:
+        category = unicodedata.category(character)
+        if category.startswith("L"):
+            has_letter = True
+        elif category.startswith("M") or character in allowed_separators:
+            continue
+        else:
+            return False
+    return has_letter
+
+
+def valid_phone(value):
+    """Accept optional international phone formatting, but never alphabetic characters."""
+    if not value:
+        return True  # Phone number is optional.
+    if len(value) > 30 or not re.fullmatch(r"\+?[0-9(][0-9\s().-]*", value):
+        return False
+    if value.count("(") != value.count(")"):
+        return False
+    digits = re.sub(r"\D", "", value)
+    return 7 <= len(digits) <= 15
+
 def safe_next(target):
     return target if target and target.startswith("/") and not target.startswith("//") else url_for("auth.account")
 
@@ -18,10 +48,18 @@ def safe_next(target):
 def register():
     if request.method == "POST":
         f = request.form
-        email, name, pw = f.get("email", "").strip().lower(), f.get("full_name", "").strip(), f.get("password", "")
+        email = f.get("email", "").strip().lower()
+        name = " ".join(f.get("full_name", "").split())
+        pw = f.get("password", "")
+        phone = f.get("phone", "").strip()
         errors = []
-        if not name: errors.append("Full name is required.")
+        if not name:
+            errors.append("Full name is required.")
+        elif not valid_full_name(name):
+            errors.append("Full name can contain letters, spaces, hyphens, apostrophes and periods only. Numbers and symbols are not allowed.")
         if not EMAIL.match(email): errors.append("Enter a valid email.")
+        if phone and not valid_phone(phone):
+            errors.append("Enter a valid phone number using 7–15 digits. You may use a leading +, spaces, hyphens or parentheses; letters are not allowed.")
         if len(pw) < 8: errors.append("Password must be at least 8 characters.")
         if pw != f.get("confirm_password"): errors.append("Passwords do not match.")
         if not f.get("terms"): errors.append("You must accept the terms.")
@@ -30,7 +68,7 @@ def register():
         if errors:
             for e in errors: flash(e, "error")
             return render_template("register.html"), 400
-        u = User(email=email, full_name=name, phone=f.get("phone", "").strip() or None)
+        u = User(email=email, full_name=name, phone=phone or None)
         u.set_password(pw)
         db.session.add(u); db.session.commit()
         flash("Account created. Please log in.", "success")
@@ -41,35 +79,15 @@ def register():
 @limiter.limit("10/minute", methods=["POST"])
 def login():
     if request.method == "POST":
-        email = request.form.get("email", "").strip().lower()
-        password = request.form.get("password", "")
-        errors = {}
-
-        # Server-side validation is authoritative; browser validation is only a convenience.
-        if not email:
-            errors["email"] = "Please enter your email address."
-        elif len(email) > 254 or not EMAIL.fullmatch(email):
-            errors["email"] = "Please enter a valid email address."
-
-        if not password:
-            errors["password"] = "Please enter your password."
-
-        if errors:
-            return render_template("login.html", errors=errors, email=email), 400
-
-        u = User.query.filter_by(email=email).first()
-        if not u or not u.check_password(password):
-            errors["general"] = "Invalid email or password."
-            return render_template("login.html", errors=errors, email=email), 401
-
-        if u.status != "active":
-            errors["general"] = "This account is suspended. Please contact SpotBack support."
-            return render_template("login.html", errors=errors, email=email), 403
-
-        login_user(u, remember=bool(request.form.get("remember")))
-        return redirect(safe_next(request.args.get("next")))
-
-    return render_template("login.html", errors={}, email="")
+        u = User.query.filter_by(email=request.form.get("email", "").strip().lower()).first()
+        if u and u.check_password(request.form.get("password", "")):
+            if u.status != "active":
+                flash("This account is suspended.", "error"); return render_template("login.html"), 403
+            login_user(u, remember=bool(request.form.get("remember")))
+            return redirect(safe_next(request.args.get("next")))
+        flash("Invalid email or password.", "error")
+        return render_template("login.html"), 401
+    return render_template("login.html")
 
 @bp.route("/logout", methods=["POST"])
 @login_required
