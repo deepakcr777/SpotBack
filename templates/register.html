@@ -8,7 +8,9 @@
   <div class="auth-field">
     <label for="register-full-name">Full name</label>
     <input id="register-full-name" name="full_name" type="text" required maxlength="120"
-           autocomplete="name" placeholder="Enter your full name" aria-describedby="full-name-error">
+           autocomplete="name" autocapitalize="words" spellcheck="false"
+           placeholder="Enter your full name" aria-describedby="full-name-hint full-name-error">
+    <small class="muted" id="full-name-hint">Use letters; spaces, hyphens, apostrophes and periods are allowed. Numbers are not.</small>
     <small class="auth-field-error" id="full-name-error" data-error-for="full_name" aria-live="polite"></small>
   </div>
 
@@ -22,8 +24,10 @@
   <div class="auth-field">
     <label for="register-phone">Phone <span class="muted">(optional)</span></label>
     <input id="register-phone" name="phone" type="tel" maxlength="30"
-           autocomplete="tel" inputmode="tel" placeholder="Enter your phone number">
-    <small class="auth-field-error" data-error-for="phone" aria-live="polite"></small>
+           autocomplete="tel" inputmode="tel" data-phone-number
+           placeholder="e.g. +91 98765 43210" aria-describedby="phone-hint phone-error">
+    <small class="muted" id="phone-hint">Use 7–15 digits. A leading +, spaces, hyphens and parentheses are allowed; letters are not.</small>
+    <small class="auth-field-error" id="phone-error" data-error-for="phone" aria-live="polite"></small>
   </div>
 
   <div class="auth-field">
