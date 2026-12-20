@@ -1,29 +1,28 @@
+
 services:
   - type: web
     name: spotback
     runtime: python
     plan: free
+
     buildCommand: pip install -r requirements.txt && flask --app app db upgrade && flask --app app seed-categories
-    startCommand: gunicorn "app:create_app()" --workers 2 --timeout 60 --bind 0.0.0.0:$PORT
+
+    startCommand: gunicorn "app:create_app()" --workers 1 --threads 4 --timeout 60 --bind 0.0.0.0:$PORT
+
     healthCheckPath: /
+
     envVars:
       - key: FLASK_ENV
         value: production
+
       - key: FLASK_SECRET_KEY
         generateValue: true
+
       - key: DATABASE_URL
-        fromDatabase: {name: spotback-db, property: connectionString}
+        sync: false
+
       - key: STORAGE_BACKEND
-        value: s3
-      - {key: S3_BUCKET, sync: false}
-      - {key: S3_REGION, sync: false}
-      - {key: S3_ENDPOINT_URL, sync: false}
-      - {key: AWS_ACCESS_KEY_ID, sync: false}
-      - {key: AWS_SECRET_ACCESS_KEY, sync: false}
-      - {key: ADMIN_EMAIL, sync: false}
-      - {key: MAIL_SERVER, sync: false}
-      - {key: MAIL_USERNAME, sync: false}
-      - {key: MAIL_PASSWORD, sync: false}
-databases:
-  - name: spotback-db
-    plan: free
+        value: local
+
+      - key: ALLOW_EPHEMERAL_STORAGE
+        value: "true"
